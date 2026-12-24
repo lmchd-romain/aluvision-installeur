@@ -1,0 +1,25 @@
+# Copié dans le dépôt public par .github/workflows/installeur.yml du dépôt privé (branche « publication »).
+# Recolle l'installeur (GitHub refuse les fichiers de plus de 100 Mo dans un commit) et crée la version.
+name: Publier la version
+on:
+  push:
+    branches: [publication]
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recoller et vérifier
+        run: |
+          cat morceaux/* > Installer-Aluvision.exe
+          sha256sum -c SHA256SUMS
+      - name: Créer la version
+        run: |
+          VERSION=$(cat VERSION)
+          gh release create "v$VERSION" --target main --latest --title "Aluvision $VERSION" \
+            --notes "Télécharger et ouvrir Installer-Aluvision.exe. Les mises à jour suivantes sont automatiques." \
+            Installer-Aluvision.exe Installer-Aluvision.exe.blockmap latest.yml
